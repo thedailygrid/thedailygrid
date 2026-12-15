@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Mini Crosswords</title>
+  <title>The Daily Grid | Daily Mini Crosswords</title>
   <style>
     body {
       font-family: 'Segoe UI', sans-serif;
@@ -166,6 +166,47 @@
 .whatsapp-share:hover {
   text-decoration: underline;
 }
+
+    :root { --brand: #5f45c5; --brand-blue: #2575fc; --ink: #25243a; --muted: #77758a; }
+    * { box-sizing: border-box; }
+    body { color: var(--ink); }
+    header { padding: 28px 16px 25px; }
+    header h1 { font-size: clamp(27px, 4vw, 34px); letter-spacing: -0.7px; }
+    header p { margin-bottom: 0; font-size: 14px; }
+    .theme-banner { padding: 9px 12px; font-size: 13px; }
+    .container { max-width: 980px; margin: 26px auto; }
+    .site-nav { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin: 0 auto 26px; }
+    .nav-link { border:1px solid #e5e2f2; background:#fff; color:#5b5680; padding:9px 16px; border-radius:999px; font:600 13px 'Segoe UI',sans-serif; cursor:pointer; transition:background .18s,border-color .18s,color .18s; }
+    .nav-link:hover, .nav-link.active { background:#eeeafd; border-color:#cfc6f5; color:#5136b5; }
+    .section-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin: 0 0 15px; }
+    .section-heading h2 { margin:0; font-size:21px; letter-spacing:-.35px; }
+    .section-heading p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .intro-stats { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin: 0 0 24px; }
+    .stat-pill { background:#fff; border:1px solid #ebe9f2; color:#66627d; border-radius:999px; padding:7px 12px; font-size:12px; }
+    .date-list { grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:13px; }
+    .date-card { min-height:82px; padding:14px 14px 12px; border:1px solid #eeedf3; border-radius:11px; box-shadow:0 2px 7px rgba(35,27,75,.045); transition:border-color .18s,box-shadow .18s; }
+    .date-card:hover { transform:none; border-color:#cfc6f5; box-shadow:0 5px 14px rgba(35,27,75,.08); }
+    .date-card h3 { font-size:15px; margin-bottom:6px; }
+    .date-card span { font-size:11px; }
+    .theme-card { border:1px solid #f2c46d; background:linear-gradient(135deg,#fffaf0,#fff5dc); }
+    .theme-card:hover { box-shadow:0 5px 14px rgba(255,152,0,.14); }
+    .theme-badge { top:9px; right:9px; position:absolute; font-size:8px; padding:4px 7px; }
+    .theme-card h3 { padding-right:66px; }
+    .theme-name { font-size:12px !important; margin-top:7px; }
+    .view-panel { display:none; }
+    .view-panel.active { display:block; }
+    .archive-tools { display:grid; grid-template-columns: minmax(180px,2fr) minmax(120px,1fr) minmax(120px,1fr) minmax(140px,1fr); gap:10px; margin:0 0 16px; }
+    .archive-tools input, .archive-tools select { width:100%; min-width:0; padding:10px 11px; border:1px solid #e3e0ed; border-radius:9px; background:#fff; color:#39364e; font:13px 'Segoe UI',sans-serif; outline:none; }
+    .archive-tools input:focus, .archive-tools select:focus { border-color:#9d8be8; box-shadow:0 0 0 3px rgba(95,69,197,.09); }
+    .results-note { color:var(--muted); font-size:12px; margin:0 0 12px; }
+    .empty-state { display:none; padding:25px; text-align:center; color:var(--muted); background:#fff; border:1px dashed #ddd8eb; border-radius:10px; }
+    #puzzleView { scroll-margin-top:18px; }
+    .puzzle-view { margin-top:28px; border:1px solid #eeedf3; box-shadow:0 5px 18px rgba(35,27,75,.07); }
+    footer { padding-bottom:18px; }
+    @media(max-width:700px) { .archive-tools { grid-template-columns:1fr 1fr; } .archive-tools input { grid-column:1/-1; } }
+    @media(max-width:600px) { .date-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } }
+    @media(max-width:420px) { .date-card { padding:12px 10px; min-height:78px; } .section-heading h2 { font-size:19px; } }
+
   </style>
   
 </head>
@@ -180,11 +221,91 @@
 
 
 <div class="container">
-    <div class="date-list">
+  <nav class="site-nav" aria-label="Main navigation">
+    <button class="nav-link active" type="button" data-view="home">Home</button>
+    <button class="nav-link" type="button" data-view="archive">Archive</button>
+    <button class="nav-link" type="button" data-view="themes">Sunday Themes</button>
+  </nav>
+
+  <section id="homeView" class="view-panel active">
+    <div class="section-heading">
+      <div><h2>Play the Daily Grid</h2><p>Pick a recent puzzle and give your brain a quick workout.</p></div>
+    </div>
+    <div id="homeCards" class="date-list"></div>
+    <div style="text-align:center;margin-top:18px"><button class="nav-link" type="button" data-view="archive">Explore the full archive →</button></div>
+  </section>
+
+  <section id="archiveView" class="view-panel">
+    <div class="section-heading">
+      <div><h2>Puzzle Archive</h2><p>Browse every Daily Grid puzzle from the beginning.</p></div>
+    </div>
+    <div class="archive-tools">
+      <input id="archiveSearch" type="search" placeholder="Search date or theme..." aria-label="Search puzzles by date or theme">
+      <select id="archiveYear" aria-label="Filter by year"><option value="all">All years</option></select>
+      <select id="archiveMonth" aria-label="Filter by month"><option value="all">All months</option></select>
+      <select id="archiveType" aria-label="Filter by puzzle type"><option value="all">All puzzles</option><option value="regular">Regular puzzles</option><option value="theme">Sunday themes</option></select>
+    </div>
+    <p id="archiveCount" class="results-note"></p>
+    <div id="archiveCards" class="date-list"></div>
+    <div id="archiveEmpty" class="empty-state">No puzzles match those filters. Try changing your search.</div>
+  </section>
+
+  <section id="themesView" class="view-panel">
+    <div class="section-heading">
+      <div><h2>Sunday Themes</h2><p>Special themed crosswords from our Sunday editions.</p></div>
+    </div>
+    <p id="themeCount" class="results-note"></p>
+    <div id="themeCards" class="date-list"></div>
+  </section>
+
+  <div id="puzzleView" class="puzzle-view">
+    <h2 id="puzzleDate"></h2>
+    <iframe id="puzzleFrame" src="" title="The Daily Grid crossword"></iframe>
+  </div>
+</div>
+  <footer>
+    <p>New crossword added daily • Share with friends 🧩</p>
+	<div style="margin-top:12px;">
+  <a
+    class="whatsapp-join"
+    href="https://chat.whatsapp.com/LpAg39aAgIZDNySSq2qeaj"
+    target="_blank"
+  >
+    Join our WhatsApp Crossword Community 🧩
+  </a>
+</div>
+<div style="margin-top:10px;">
+  <a
+    class="whatsapp-share"
+    href="https://wa.me/?text=I%E2%80%99m%20playing%20today%E2%80%99s%20mini%20crossword%20on%20The%20Daily%20Grid!%20Try%20it%20here:%20thedailygrid.github.io/thedailygrid/"
+    target="_blank"
+  >
+    Share today’s crossword on WhatsApp →
+  </a>
+</div>
+  </footer>
+
+  <script>
+  const HOME_COUNT = 7;
+
+  function openPuzzle(date, url, theme = '', shouldScroll = true) {
+    const title = theme ? `${date} • Sunday Theme: ${theme}` : date;
+    document.getElementById('puzzleDate').innerText = title;
+    document.getElementById('puzzleFrame').src = url;
+    document.getElementById('puzzleView').style.display = 'block';
+    if (shouldScroll) document.getElementById('puzzleView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const source = document.createElement('div');
+    source.innerHTML = `
 
 
 
-		
+<div class="date-card" onclick="openPuzzle('15 Dec 2026', 'https://puzzleme.amuselabs.com/pmm/crossword?id=22544878&set=cc8d09da2b1b61f7a5a29150ddd5580095e78c97456f2b5d8230b98713fdc7d8')">
+        <h3>15 Dec 2026</h3>
+        <span>Mini Crossword</span>
+ </div>			
 <div class="date-card" onclick="openPuzzle('14 Dec 2026', 'https://puzzleme.amuselabs.com/pmm/crossword?id=499f67a5&set=cc8d09da2b1b61f7a5a29150ddd5580095e78c97456f2b5d8230b98713fdc7d8')">
         <h3>14 Dec 2026</h3>
         <span>Mini Crossword</span>
@@ -1842,90 +1963,72 @@
 	  
       
       
-    </div>
-	
-	<div id="seeMoreContainer" style="text-align:center; margin-top:16px;">
-  <a href="#" id="seeMoreLink">See older grids ↓</a>
-</div>
+`;
+    const cards = Array.from(source.querySelectorAll('.date-card'));
+    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-    <div id="puzzleView" class="puzzle-view">
-      <h2 id="puzzleDate"></h2>
-      <iframe id="puzzleFrame" src=""></iframe>
-    </div>
-  </div>
-
-  <footer>
-    <p>New crossword added daily • Share with friends 🧩</p>
-	<div style="margin-top:12px;">
-  <a
-    class="whatsapp-join"
-    href="https://chat.whatsapp.com/LpAg39aAgIZDNySSq2qeaj"
-    target="_blank"
-  >
-    Join our WhatsApp Crossword Community 🧩
-  </a>
-</div>
-<div style="margin-top:10px;">
-  <a
-    class="whatsapp-share"
-    href="https://wa.me/?text=I%E2%80%99m%20playing%20today%E2%80%99s%20mini%20crossword%20on%20The%20Daily%20Grid!%20Try%20it%20here:%20thedailygrid.github.io/thedailygrid/"
-    target="_blank"
-  >
-    Share today’s crossword on WhatsApp →
-  </a>
-</div>
-  </footer>
-
-  <script>
-  const VISIBLE_COUNT = 6;
-  let currentlyVisible = VISIBLE_COUNT;
-
-  function openPuzzle(date, url, theme = '') {
-
-  const title = theme
-    ? `${date} • Sunday Theme: ${theme}`
-    : date;
-
-  document.getElementById('puzzleDate').innerText = title;
-
-  document.getElementById('puzzleFrame').src = url;
-  document.getElementById('puzzleView').style.display = 'block';
-}
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const cards = document.querySelectorAll('.date-card');
-
-    // Hide all except first 6
-    cards.forEach((card, index) => {
-      if (index >= VISIBLE_COUNT) {
-        card.style.display = 'none';
-      }
-    });
-
-    // Auto-open latest
-    if (cards.length > 0) {
-      cards[0].click();
+    function details(card) {
+      const dateText = card.querySelector('h3')?.textContent.trim() || '';
+      const match = dateText.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+      const theme = card.querySelector('.theme-name')?.textContent.trim() || '';
+      return { dateText, theme, isTheme: card.classList.contains('theme-card'), day: match ? Number(match[1]) : 0, month: match ? monthNames.indexOf(match[2]) : -1, year: match ? Number(match[3]) : 0 };
     }
 
-    // See more logic
-    document.getElementById('seeMoreLink').addEventListener('click', (e) => {
-      e.preventDefault();
+    const all = cards.map(card => ({ card, ...details(card) }));
+    const homeCards = document.getElementById('homeCards');
+    const archiveCards = document.getElementById('archiveCards');
+    const themeCards = document.getElementById('themeCards');
+    all.slice(0, HOME_COUNT).forEach(item => homeCards.appendChild(item.card.cloneNode(true)));
+    all.forEach(item => archiveCards.appendChild(item.card.cloneNode(true)));
+    all.filter(item => item.isTheme).forEach(item => themeCards.appendChild(item.card.cloneNode(true)));
 
-      const nextVisible = currentlyVisible + VISIBLE_COUNT;
-      cards.forEach((card, index) => {
-        if (index < nextVisible) {
-          card.style.display = 'block';
-        }
+    // Populate archive filters from dates actually present in the puzzle list.
+    const years = [...new Set(all.map(x => x.year).filter(Boolean))].sort((a,b) => b-a);
+    const yearSelect = document.getElementById('archiveYear');
+    years.forEach(year => yearSelect.add(new Option(year, year)));
+    const monthSelect = document.getElementById('archiveMonth');
+    monthNames.forEach((month, i) => monthSelect.add(new Option(month, i)));
+
+    function showView(name) {
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(name + 'View').classList.add('active');
+      document.querySelectorAll('.nav-link[data-view]').forEach(btn => btn.classList.toggle('active', btn.dataset.view === name));
+      if (name !== 'home') document.getElementById('puzzleView').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
+
+    function filterArchive() {
+      const query = document.getElementById('archiveSearch').value.trim().toLowerCase();
+      const year = yearSelect.value;
+      const month = monthSelect.value;
+      const type = document.getElementById('archiveType').value;
+      let shown = 0;
+      Array.from(archiveCards.children).forEach((card, index) => {
+        const item = all[index];
+        const matches = (!query || `${item.dateText} ${item.theme}`.toLowerCase().includes(query))
+          && (year === 'all' || String(item.year) === year)
+          && (month === 'all' || String(item.month) === month)
+          && (type === 'all' || (type === 'theme' ? item.isTheme : !item.isTheme));
+        card.style.display = matches ? '' : 'none';
+        if (matches) shown++;
       });
-
-      currentlyVisible = nextVisible;
-
-      // Hide link if all cards are shown
-      if (currentlyVisible >= cards.length) {
-        document.getElementById('seeMoreContainer').style.display = 'none';
-      }
+      document.getElementById('archiveCount').textContent = `Showing ${shown} of ${all.length} puzzles`;
+      document.getElementById('archiveEmpty').style.display = shown ? 'none' : 'block';
+    }
+    ['archiveSearch','archiveYear','archiveMonth','archiveType'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'archiveSearch' ? 'input' : 'change', filterArchive);
     });
+    filterArchive();
+    document.getElementById('themeCount').textContent = `${all.filter(item => item.isTheme).length} themed Sunday puzzles`;
+
+    // Keep the latest puzzle ready to play when the homepage loads.
+    if (all.length) {
+      const latest = all[0];
+      const latestUrl = latest.card.getAttribute('onclick')?.match(/openPuzzle\('(?:[^']*)',\s*'([^']+)'/)?.[1];
+      if (latestUrl) openPuzzle(latest.dateText, latestUrl, latest.theme, false);
+    }
   });
-</script>
+  </script>
 </body>
 </html>
